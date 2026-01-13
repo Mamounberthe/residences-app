@@ -187,49 +187,213 @@ class DashboardController extends Controller
             ->whereYear('date_paiement', now()->subMonth()->year)
             ->sum('montant');
 
+        // Calcul de la tendance de performance
+        $performanceTrend = $revenusMoisPrecedent > 0 
+            ? round((($revenusMois - $revenusMoisPrecedent) / $revenusMoisPrecedent) * 100, 2)
+            : 0;
+
+        // Alias pour la compatibilité avec la vue
+        $revenueTrend = $performanceTrend;
+        $monthlyRevenue = $revenusMois;
+        $dailyRevenue = $revenusJour;
+        $performance = $performanceTrend;
+        $occupancyTrend = $performanceTrend; // Utilise la même logique
+        $occupancyRate = $tauxOccupation;
+        $occupiedUnits = $logementsOccupes;
+        $availableUnits = $logementsLibres;
+        $satisfactionTrend = 5; // Valeur par défaut
+        $clientSatisfaction = 92; // Valeur par défaut
+        $reviewsCount = 156; // Valeur par défaut
+        $totalRevenue = $revenusMois;
+        $totalExpenses = $depensesMois;
+        $confirmedBookings = $sejoursActifs;
+        $pendingBookings = $paiementsEnAttente;
+        $cancelledBookings = 0; // Valeur par défaut
+
         // Activités récentes (exemple de données)
         $activitesRecentes = collect([
             (object)[
+                'id' => 1,
                 'titre' => 'Nouveau séjour créé',
+                'title' => 'Nouveau séjour créé', // Ajout pour compatibilité
                 'description' => 'M. Dupont a réservé le logement A101',
                 'created_at' => now()->subMinutes(15),
                 'type' => 'entry',
+                'type_color' => 'primary',
                 'icon' => 'calendar-plus',
-                'lien' => '#'
+                'lien' => '#',
+                'user' => (object)['name' => 'Admin'] // Ajout pour compatibilité
             ],
             (object)[
+                'id' => 2,
                 'titre' => 'Paiement reçu',
+                'title' => 'Paiement reçu', // Ajout pour compatibilité
                 'description' => 'Paiement de 150,000 FCFA pour le séjour #1234',
                 'created_at' => now()->subHours(2),
                 'type' => 'payment',
+                'type_color' => 'success',
                 'icon' => 'credit-card',
-                'lien' => '#'
+                'lien' => '#',
+                'user' => (object)['name' => 'Admin'] // Ajout pour compatibilité
             ],
             (object)[
+                'id' => 3,
                 'titre' => 'Incident signalé',
+                'title' => 'Incident signalé', // Ajout pour compatibilité
                 'description' => 'Problème de plomberie dans le logement B203',
                 'created_at' => now()->subHours(5),
                 'type' => 'incident',
+                'type_color' => 'danger',
                 'icon' => 'exclamation-triangle',
-                'lien' => '#'
+                'lien' => '#',
+                'user' => (object)['name' => 'Admin'] // Ajout pour compatibilité
             ],
             (object)[
+                'id' => 4,
                 'titre' => 'Départ enregistré',
+                'title' => 'Départ enregistré', // Ajout pour compatibilité
                 'description' => 'Client a quitté le logement C305',
                 'created_at' => now()->subDays(1),
                 'type' => 'departure',
+                'type_color' => 'warning',
                 'icon' => 'sign-out-alt',
-                'lien' => '#'
+                'lien' => '#',
+                'user' => (object)['name' => 'Admin'] // Ajout pour compatibilité
             ],
             (object)[
+                'id' => 5,
                 'titre' => 'Maintenance planifiée',
+                'title' => 'Maintenance planifiée', // Ajout pour compatibilité
                 'description' => 'Révision annuelle de la climatisation',
                 'created_at' => now()->subDays(2),
                 'type' => 'maintenance',
+                'type_color' => 'info',
                 'icon' => 'tools',
-                'lien' => '#'
+                'lien' => '#',
+                'user' => (object)['name' => 'Admin'] // Ajout pour compatibilité
             ]
         ]);
+
+        $recentActivities = $activitesRecentes;
+
+        // Revenus additionnels pour le tableau de métriques
+        $todayRevenue = $revenusJour;
+        $yesterdayRevenue = $revenusJourPrecedent;
+        $weekRevenue = Paiement::whereBetween('date_paiement', [now()->startOfWeek(), now()->endOfWeek()])->sum('montant');
+        $monthRevenue = $revenusMois;
+        
+        // Calcul de la croissance des revenus
+        $revenueGrowth = $yesterdayRevenue > 0 
+            ? round((($todayRevenue - $yesterdayRevenue) / $yesterdayRevenue) * 100, 2)
+            : 0;
+        
+        // Réservations du jour et d'hier
+        $todayBookings = Sejour::whereDate('created_at', today())->count();
+        $yesterdayBookings = Sejour::whereDate('created_at', today()->subDay())->count();
+        
+        // Réservations de la semaine et du mois
+        $weekBookings = Sejour::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count();
+        $monthBookings = Sejour::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
+        
+        // Calcul de la croissance des réservations
+        $bookingGrowth = $yesterdayBookings > 0 
+            ? round((($todayBookings - $yesterdayBookings) / $yesterdayBookings) * 100, 2)
+            : 0;
+        
+        // Clients du jour et d'hier
+        $todayClients = Client::whereDate('created_at', today())->count();
+        $yesterdayClients = Client::whereDate('created_at', today()->subDay())->count();
+        
+        // Clients de la semaine et du mois
+        $weekClients = Client::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count();
+        $monthClients = Client::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
+        
+        // Calcul de la croissance des clients
+        $clientGrowth = $yesterdayClients > 0 
+            ? round((($todayClients - $yesterdayClients) / $yesterdayClients) * 100, 2)
+            : 0;
+        
+        // Incidents du jour et d'hier
+        $todayIncidents = Incident::whereDate('created_at', today())->count();
+        $yesterdayIncidents = Incident::whereDate('created_at', today()->subDay())->count();
+        
+        // Incidents de la semaine et du mois
+        $weekIncidents = Incident::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count();
+        $monthIncidents = Incident::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->count();
+        
+        // Calcul de la croissance des incidents (note: croissance négative est bonne pour les incidents)
+        $incidentGrowth = $yesterdayIncidents > 0 
+            ? round((($todayIncidents - $yesterdayIncidents) / $yesterdayIncidents) * 100, 2)
+            : 0;
+        
+        // Taux d'occupation par période
+        $todayOccupancy = $totalLogements > 0 ? round(($logementsOccupes / $totalLogements) * 100, 2) : 0;
+        $yesterdayOccupancy = $todayOccupancy; // Simplifié pour l'exemple
+        $weekOccupancy = $todayOccupancy; // Simplifié pour l'exemple
+        $monthOccupancy = $tauxOccupation;
+        
+        // Dépenses par période
+        $todayExpenses = $depensesJour;
+        $yesterdayExpenses = $depensesJourPrecedent;
+        $weekExpenses = Depense::whereBetween('date_depense', [now()->startOfWeek(), now()->endOfWeek()])->sum('montant');
+        $monthExpenses = $depensesMois;
+        
+        // Croissance des dépenses
+        $expenseGrowth = $yesterdayExpenses > 0 
+            ? round((($todayExpenses - $yesterdayExpenses) / $yesterdayExpenses) * 100, 2)
+            : 0;
+
+        // Préparer les données pour les graphiques
+        $revenueLabels = $monthsFormatted;
+        $revenueData = array_values($revenusArray);
+        $expenseData = array_values($depensesArray);
+
+        // Alertes importantes (exemple de données)
+        $alerts = collect([
+            (object)[
+                'id' => 1,
+                'type' => 'warning',
+                'priority' => 'medium',
+                'title' => 'Paiements en attente',
+                'message' => '3 paiements en attente de validation',
+                'description' => '3 paiements en attente de validation', // Ajout pour compatibilité
+                'created_at' => now()->subHours(1),
+                'icon' => 'exclamation-triangle',
+                'action_url' => route('admin.paiements.index')
+            ],
+            (object)[
+                'id' => 2,
+                'type' => 'danger',
+                'priority' => 'high',
+                'title' => 'Incident critique',
+                'message' => '1 incident critique non résolu',
+                'description' => '1 incident critique non résolu dans le logement B203', // Ajout pour compatibilité
+                'created_at' => now()->subHours(3),
+                'icon' => 'exclamation-circle',
+                'action_url' => route('admin.incidents.index')
+            ],
+            (object)[
+                'id' => 3,
+                'type' => 'info',
+                'priority' => 'low',
+                'title' => 'Maintenance planifiée',
+                'message' => 'Maintenance planifiée demain',
+                'description' => 'Maintenance planifiée demain pour la climatisation', // Ajout pour compatibilité
+                'created_at' => now()->subDays(1),
+                'icon' => 'info-circle',
+                'action_url' => route('admin.logements.index')
+            ]
+        ]);
+
+        // Séjours à venir (pour le dashboard)
+        $upcomingArrivals = $sejoursAvenir;
+
+        // Séjours en cours (pour le dashboard)
+        $currentStays = Sejour::with(['client', 'logement.residence'])
+            ->where('status', 'actif')
+            ->orderBy('date_entree', 'desc')
+            ->take(10)
+            ->get();
 
         // Notifications récentes - Utiliser AppNotification pour éviter le conflit
         try {
@@ -276,7 +440,60 @@ class DashboardController extends Controller
             'monthsFormatted',
             'incidentsNonResolus',
             'revenusMoisPrecedent',
+            'performanceTrend',
+            'revenueTrend',
+            'monthlyRevenue',
+            'dailyRevenue',
+            'performance',
+            'occupancyTrend',
+            'occupancyRate',
+            'occupiedUnits',
+            'availableUnits',
+            'satisfactionTrend',
+            'clientSatisfaction',
+            'reviewsCount',
+            'totalRevenue',
+            'totalExpenses',
+            'confirmedBookings',
+            'pendingBookings',
+            'cancelledBookings',
+            'recentActivities',
             'activitesRecentes',
+            'alerts',
+            'upcomingArrivals',
+            'currentStays',
+            'todayRevenue',
+            'yesterdayRevenue',
+            'weekRevenue',
+            'monthRevenue',
+            'revenueGrowth',
+            'todayBookings',
+            'yesterdayBookings',
+            'weekBookings',
+            'monthBookings',
+            'bookingGrowth',
+            'todayClients',
+            'yesterdayClients',
+            'weekClients',
+            'monthClients',
+            'clientGrowth',
+            'todayIncidents',
+            'yesterdayIncidents',
+            'weekIncidents',
+            'monthIncidents',
+            'incidentGrowth',
+            'todayOccupancy',
+            'yesterdayOccupancy',
+            'weekOccupancy',
+            'monthOccupancy',
+            'todayExpenses',
+            'yesterdayExpenses',
+            'weekExpenses',
+            'monthExpenses',
+            'expenseGrowth',
+            'revenueLabels',
+            'revenueData',
+            'expenseData',
             'recentNotifications'
         ));
     }

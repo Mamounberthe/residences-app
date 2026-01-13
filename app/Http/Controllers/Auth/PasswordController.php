@@ -11,6 +11,16 @@ use Illuminate\Validation\Rules\Password;
 class PasswordController extends Controller
 {
     /**
+     * Display the password update form.
+     */
+    public function edit(Request $request): \Illuminate\View\View
+    {
+        return view('profile.edit-password', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    /**
      * Update the user's password.
      */
     public function update(Request $request): RedirectResponse

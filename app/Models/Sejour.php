@@ -99,6 +99,39 @@ class Sejour extends Model
         return $query->where('status', 'annulé');
     }
 
+    // Accessors pour compatibilité avec la vue
+    public function getCheckInAttribute()
+    {
+        return $this->date_entree;
+    }
+
+    public function getCheckOutAttribute()
+    {
+        return $this->date_sortie_prevue;
+    }
+
+    public function getUnitAttribute()
+    {
+        return $this->logement;
+    }
+
+    // Accessors pour calculer les nuits
+    public function getNightsCountAttribute(): int
+    {
+        if (!$this->date_entree || !$this->date_sortie_prevue) {
+            return 0;
+        }
+        return $this->date_entree->diffInDays($this->date_sortie_prevue);
+    }
+
+    public function getNightsRemainingAttribute(): int
+    {
+        if (!$this->date_sortie_prevue) {
+            return 0;
+        }
+        return now()->diffInDays($this->date_sortie_prevue, false);
+    }
+
     public function scopeUpcoming(Builder $query): Builder
     {
         return $query->where('date_entree', '>', now())

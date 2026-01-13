@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
     <div class="container-fluid px-4">
         <!-- Logo -->
-        <a class="navbar-brand" href="{{ route('welcome') }}">
+        <a class="navbar-brand" href="{{ route('public.home') }}">
             <div class="d-flex align-items-center">
                 <div class="logo-icon me-2">
                     <i class="fas fa-building"></i>

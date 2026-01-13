@@ -26,7 +26,7 @@ class LogementController extends Controller
             'residence_id' => 'required|exists:residences,id',
             'reference' => 'required|string|max:255',
             'type' => 'required|string|max:255',
-            'status' => 'required|in:libre,occupe,maintenance',
+            'status' => 'required|in:disponible,occupé,maintenance',
             'surface' => 'nullable|integer',
             'prix_nuit' => 'nullable|numeric',
         ]);
@@ -52,7 +52,7 @@ class LogementController extends Controller
             'residence_id' => 'required|exists:residences,id',
             'reference' => 'required|string|max:255',
             'type' => 'required|string|max:255',
-            'status' => 'required|in:libre,occupe,maintenance',
+            'status' => 'required|in:disponible,occupé,maintenance',
             'surface' => 'nullable|integer',
             'prix_nuit' => 'nullable|numeric',
         ]);

@@ -49,6 +49,11 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
+    public function client()
+    {
+        return $this->hasOne(Client::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

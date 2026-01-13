@@ -19,6 +19,7 @@ class Logement extends Model
         'status',
         'surface',
         'prix_nuit',
+        'prix_mois',
         'loyer_mensuel',
         'caution',
         'nombre_pieces',
@@ -36,6 +37,7 @@ class Logement extends Model
     protected $casts = [
         'surface' => 'decimal:2',
         'prix_nuit' => 'decimal:2',
+        'prix_mois' => 'decimal:2',
         'loyer_mensuel' => 'decimal:2',
         'caution' => 'decimal:2',
         'nombre_pieces' => 'integer',
@@ -210,6 +212,18 @@ class Logement extends Model
             ->sum('nombre_jours') ?? 0;
 
         return $totalDaysInMonth > 0 ? ($occupiedDays / $totalDaysInMonth) * 100 : 0;
+    }
+
+    // Accesseurs
+    public function getPrixMoisAttribute($value)
+    {
+        // Si prix_mois est défini, l'utiliser
+        if ($value !== null) {
+            return $value;
+        }
+        
+        // Sinon, calculer à partir de prix_nuit (30 jours)
+        return $this->prix_nuit ? $this->prix_nuit * 30 : 0;
     }
 
     // Méthodes d'état

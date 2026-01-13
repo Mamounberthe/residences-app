@@ -19,13 +19,30 @@ class ResidenceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required',
-            'address' => 'required',
-            'city' => 'required',
-            'description' => 'nullable',
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:500',
+            'city' => 'required|string|max:255',
+            'postal_code' => 'nullable|string|max:20',
+            'country' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'capacity' => 'nullable|integer|min:1',
+            'type' => 'nullable|in:residentiel,commercial,mixte',
+            'description' => 'nullable|string|max:1000',
+            'facilities' => 'nullable|string|max:1000',
+            'rules' => 'nullable|string|max:1000',
+            'status' => 'required|in:actif,inactif,maintenance',
+            'photo' => 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048',
         ]);
+
+        // Gestion du fichier photo
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('residences', 'public');
+            $validated['photo'] = $photoPath;
+        }
+
         Residence::create($validated);
-        return redirect()->route('admin.residences.index')->with('success', 'Résidence créée');
+        return redirect()->route('admin.residences.index')->with('success', 'Résidence créée avec succès !');
     }
     public function show(Residence $residence)
     {

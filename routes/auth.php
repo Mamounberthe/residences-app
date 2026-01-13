@@ -56,4 +56,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+    
+    // Pour éviter les erreurs si quelqu'un accède à /logout en GET
+    Route::get('logout', function() {
+        return redirect()->route('login');
+    });
 });
